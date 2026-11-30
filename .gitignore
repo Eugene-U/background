@@ -8,35 +8,9 @@ zig-pkg/
 *.swp
 *.swo
 
-# Credentials (hyprglaze-aws.env and the like) — NEVER commit
+# Credentials - NEVER commit
 *.env
-
-# Aseprite source files
-*.aseprite
-
-# makepkg / AUR build artifacts
-*.pkg.tar.zst
-*.pkg.tar.xz
-*.pkg.tar.gz
-pkg/
-src/*.tar.gz
 
 # OS
 .DS_Store
 __MACOSX/
-
-# Downloaded asset packs (not ours to redistribute)
-Prototype_Character/
-
-# Unused sprite assets
-sprites/character.json
-sprites/character.png
-
-# Playwright MCP
-.playwright-mcp/
-LGFae-swww/
-*.mp4
-# Tracked on purpose: served by GitHub Pages at /hyprglaze/demo.mp4 for
-# external links (nothing in the repo embeds it; the README uses demo.gif).
-!demo.mp4
-tools/__pycache__/

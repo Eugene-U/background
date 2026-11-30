@@ -2,7 +2,7 @@
 //! that fade from a bright spine to nothing at their edges, round dots,
 //! filled polygons, frames. Built on the CPU each frame into a Batch (uv
 //! coordinates, y up) and drawn by a Painter with additive or alpha blending.
-//! Grown in milkdrop; starfield shares it.
+//! Shared geometry helpers used by visual effects.
 
 const std = @import("std");
 

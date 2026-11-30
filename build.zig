@@ -74,18 +74,15 @@ pub fn build(b: *std.Build) void {
 
     b.installArtifact(exe);
 
-    // Runtime data, laid out as the daemon looks for it: shaders and sprites
-    // under share/hyprglaze (its fallback after the CWD), and the systemd
-    // user units. `zig build --prefix /usr` is then the whole install.
+    // Runtime data, laid out as the daemon looks for it: shaders under
+    // share/hyprglaze (its fallback after the CWD). `zig build --prefix /usr`
+    // is then the whole install.
     b.installDirectory(.{
         .source_dir = b.path("shaders"),
         .install_dir = .prefix,
         .install_subdir = "share/hyprglaze/shaders",
         .include_extensions = &.{".frag"},
     });
-    b.installFile("sprites/buddy.png", "share/hyprglaze/sprites/buddy.png");
-    b.installFile("contrib/hyprglaze.service", "lib/systemd/user/hyprglaze.service");
-    b.installFile("contrib/hyprglaze@.service", "lib/systemd/user/hyprglaze@.service");
 
     // --- run step ---
     const run_step = b.step("run", "Run hyprglaze");

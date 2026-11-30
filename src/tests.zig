@@ -11,19 +11,9 @@ test {
     _ = @import("core/hypr.zig");
     _ = @import("core/workspace_slide.zig");
     _ = @import("core/window_anim.zig");
-    _ = @import("effects/particles/system.zig");
-    _ = @import("effects/laser/trace.zig");
-    _ = @import("effects/clock.zig");
-    _ = @import("effects/coral.zig");
     _ = @import("effects/cellbloom.zig");
     _ = @import("effects/lamps.zig");
-    _ = @import("effects/orbs.zig");
     _ = @import("effects/memphis.zig");
-    _ = @import("effects/darkwave.zig");
-    _ = @import("effects/skein.zig");
     _ = @import("effects/spectral.zig");
     _ = @import("effects/voltaic.zig");
-    _ = @import("effects/fire.zig");
-    _ = @import("effects/swarm/flock.zig");
-    _ = @import("effects/buddy/sprite.zig");
 }

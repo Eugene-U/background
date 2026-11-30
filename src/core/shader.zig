@@ -4,10 +4,8 @@ const c = @import("c");
 const shader_log = std.log.scoped(.shader);
 const palette_mod = @import("palette.zig");
 const hypr = @import("hypr.zig");
-const particles_mod = @import("../effects/particles/system.zig");
 
 pub const max_windows = hypr.max_visible_windows;
-pub const max_particles = particles_mod.max_particles;
 
 const vertex_shader_source: [*:0]const u8 =
     \\#version 300 es
@@ -37,8 +35,6 @@ pub const ShaderProgram = struct {
     i_transition: c.GLint,
     i_focused_index: c.GLint,
     i_prev_index: c.GLint,
-    i_particles: [max_particles]c.GLint,
-    i_particle_count: c.GLint,
     i_palette: [palette_mod.max_palette_colors]c.GLint,
     i_palette_size: c.GLint,
     i_palette_bg: c.GLint,
@@ -110,16 +106,6 @@ pub const ShaderProgram = struct {
             .i_transition = c.glGetUniformLocation(program, "iTransition"),
             .i_focused_index = c.glGetUniformLocation(program, "iFocusedIndex"),
             .i_prev_index = c.glGetUniformLocation(program, "iPrevIndex"),
-            .i_particles = blk2: {
-                var locs2: [max_particles]c.GLint = undefined;
-                var p_name_buf: [32]u8 = undefined;
-                for (0..max_particles) |i| {
-                    const n2 = std.mem.printSentinel(&p_name_buf, "iParticles[{d}]", .{i}, 0) catch unreachable;
-                    locs2[i] = c.glGetUniformLocation(program, n2.ptr);
-                }
-                break :blk2 locs2;
-            },
-            .i_particle_count = c.glGetUniformLocation(program, "iParticleCount"),
             .i_palette = palette_locs,
             .i_palette_size = c.glGetUniformLocation(program, "iPaletteSize"),
             .i_palette_bg = c.glGetUniformLocation(program, "iPaletteBg"),
@@ -211,9 +197,9 @@ pub const ShaderProgram = struct {
             c.glUniform1i(self.i_window_count, @intCast(u.window_count));
 
         // Constant-alpha blend rather than SRC_ALPHA: the fragment alpha is
-        // whatever the shader wrote (buddy passes a sprite's through), and
+        // whatever the shader wrote, and
         // the fade must not depend on it. Effects that blend in their own
-        // offscreen passes (milkdrop) do so in `upload`, before this, and
+        // offscreen passes do so in `upload`, before this, and
         // leave GL_BLEND off, which is the state this expects.
         if (fading) {
             c.glEnable(c.GL_BLEND);

@@ -7,35 +7,10 @@ const transition_mod = @import("core/transition.zig");
 const config_mod = @import("core/config.zig");
 const palette_mod = @import("core/palette.zig");
 
-const particles = @import("effects/particles/context.zig");
-const windowglow = @import("effects/windowglow.zig");
-const glitch = @import("effects/glitch.zig");
-const concentric = @import("effects/concentric.zig");
-const fluid = @import("effects/fluid.zig");
 const starfield = @import("effects/starfield.zig");
-const visualizer = @import("effects/visualizer/context.zig");
-const milkdrop = @import("effects/milkdrop/context.zig");
-const buddy = @import("effects/buddy/context.zig");
-const ai_buddy = @import("effects/ai_buddy/context.zig");
-const tide = @import("effects/tide.zig");
-const fire = @import("effects/fire.zig");
-const swarm = @import("effects/swarm/context.zig");
 const voltaic = @import("effects/voltaic.zig");
-const moire = @import("effects/moire.zig");
-const ivy = @import("effects/ivy.zig");
-const whorl = @import("effects/whorl.zig");
-const weft = @import("effects/weft.zig");
-const crystal = @import("effects/crystal.zig");
-const fur = @import("effects/fur.zig");
-const amorphous = @import("effects/amorphous.zig");
-const laser = @import("effects/laser/context.zig");
-const flux = @import("effects/flux.zig");
-const coral = @import("effects/coral.zig");
 const cellbloom = @import("effects/cellbloom.zig");
-const orbs = @import("effects/orbs.zig");
 const memphis = @import("effects/memphis.zig");
-const darkwave = @import("effects/darkwave.zig");
-const skein = @import("effects/skein.zig");
 
 /// Class and title of one mapped window (truncated copies), parallel to
 /// `FrameState.windows` by index.
@@ -93,44 +68,13 @@ pub const FrameState = struct {
 ///   including stopping any background threads. It runs with the context
 ///   that created the effect's GL names still current.
 pub const Effect = union(enum) {
-    particles: particles.Context,
-    windowglow: windowglow.Context,
-    glitch: glitch.Context,
-    buddy: buddy.Context,
-    ai_buddy: ai_buddy.Context,
-    concentric: concentric.Context,
-    fluid: fluid.Context,
     starfield: starfield.Context,
-    visualizer: visualizer.Context,
-    milkdrop: milkdrop.Context,
-    tide: tide.Context,
-    fire: fire.Context,
-    swarm: swarm.Context,
     voltaic: voltaic.Context,
-    moire: moire.Context,
-    ivy: ivy.Context,
-    whorl: whorl.Context,
-    weft: weft.Context,
-    crystal: crystal.Context,
-    fur: fur.Context,
-    amorphous: amorphous.Context,
-    laser: laser.Context,
-    flux: flux.Context,
-    coral: coral.Context,
     cellbloom: cellbloom.Context,
-    orbs: orbs.Context,
     memphis: memphis.Context,
-    darkwave: darkwave.Context,
-    skein: skein.Context,
 
-    /// Config section an effect reads its params from. Defaults to the
-    /// variant name; the exceptions: starfield and milkdrop intentionally
-    /// read the shared [visualizer] section (same audio knobs, e.g. sink),
-    /// and ai_buddy shares [buddy] with the plain buddy.
+    /// Config section an effect reads its params from.
     fn paramSection(comptime field_name: []const u8) []const u8 {
-        if (std.mem.eql(u8, field_name, "starfield")) return "visualizer";
-        if (std.mem.eql(u8, field_name, "milkdrop")) return "visualizer";
-        if (std.mem.eql(u8, field_name, "ai_buddy")) return "buddy";
         return field_name;
     }
 
@@ -177,17 +121,16 @@ pub const Effect = union(enum) {
         }
     }
 
-    /// CLI-style name of the live variant (`ai_buddy` -> `ai-buddy`), so a
-    /// caller can rebuild the same effect without going through config state
-    /// that may have drifted from what is actually running.
+    /// CLI-style name of the live variant, so a caller can rebuild the same
+    /// effect without going through config state that may have drifted from
+    /// what is actually running.
     pub fn cliNameOf(self: *const Effect) []const u8 {
         return switch (self.*) {
             inline else => |_, tag| comptime cliName(@tagName(tag)),
         };
     }
 
-    /// Fragment shader an effect loads by default: shaders/<variant>.frag,
-    /// except ai_buddy which renders with buddy's frag.
+    /// Fragment shader an effect loads by default: shaders/<variant>.frag.
     pub fn defaultShader(self: *const Effect) []const u8 {
         return switch (self.*) {
             inline else => |_, tag| comptime shaderOf(@tagName(tag)),
@@ -205,12 +148,11 @@ pub const Effect = union(enum) {
 };
 
 fn shaderOf(comptime field_name: []const u8) []const u8 {
-    const base = if (std.mem.eql(u8, field_name, "ai_buddy")) "buddy" else field_name;
-    return "shaders/" ++ base ++ ".frag";
+    return "shaders/" ++ field_name ++ ".frag";
 }
 
-/// CLI-style effect name: the union field name with `_` rewritten to `-`
-/// (e.g. `ai_buddy` -> `ai-buddy`). Comptime only.
+/// CLI-style effect name: the union field name with `_` rewritten to `-`.
+/// Comptime only.
 fn cliName(comptime field_name: []const u8) []const u8 {
     var out: [field_name.len]u8 = undefined;
     for (field_name, 0..) |ch, i| out[i] = if (ch == '_') '-' else ch;
@@ -230,10 +172,7 @@ pub const effect_names_csv: []const u8 = blk: {
     break :blk out;
 };
 
-/// Print the list of effect names (one per line) to stdout. Derived at
-/// comptime from the Effect union so new effects show up automatically —
-/// underscores in field names are converted to hyphens for CLI style
-/// (e.g. `ai_buddy` → `ai-buddy`).
+/// Print the list of effect names (one per line) to stdout.
 pub fn listEffects() !void {
     var stdout_buf: [64]u8 = undefined;
     const io = std.Io.Threaded.global_single_threaded.io();

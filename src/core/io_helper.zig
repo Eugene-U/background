@@ -132,7 +132,7 @@ test "file helpers take relative paths" {
     try std.testing.expect(std.mem.indexOf(u8, data, ".name = .hyprglaze") != null);
     try std.testing.expect(exists("./build.zig"));
     var buf: [512]u8 = undefined;
-    try std.testing.expectEqualStrings("shaders/flux.frag", resolveDataPath("shaders/flux.frag", &buf).?);
+    try std.testing.expectEqualStrings("shaders/starfield.frag", resolveDataPath("shaders/starfield.frag", &buf).?);
     try std.testing.expect(resolveDataPath("/nonexistent/x.frag", &buf) == null);
 }
 

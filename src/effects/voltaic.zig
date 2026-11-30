@@ -704,7 +704,7 @@ pub const Context = struct {
         self.now += dt;
         const r = self.rng.random();
 
-        // ---- audio analysis (same band split as glitch/swarm) ----
+        // ---- audio analysis (shared band split) ----
         // Band split + beat detection (spectral flux on bass), see bands.zig.
         const wave = audio_mod.waveformOr0(self.audio);
         const beat_hit = self.an.update(&wave, dt);

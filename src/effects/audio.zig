@@ -132,7 +132,7 @@ pub const AudioCapture = struct {
             var err: c_int = 0;
             const pa = c.pa_simple_new(
                 null, "hyprglaze", c.PA_STREAM_RECORD,
-                source_z, "visualizer", &ss, null, &ba, &err,
+                source_z, "background", &ss, null, &ba, &err,
             ) orelse {
                 log.warn("PulseAudio connect failed: {s} — retry in 2s", .{c.pa_strerror(err)});
                 iohelp.sleepNs(2 * std.time.ns_per_s);

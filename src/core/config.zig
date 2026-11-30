@@ -161,9 +161,9 @@ pub fn parse(allocator: std.mem.Allocator, data: []const u8, source_path: []cons
     const t = result.value;
 
     // Helper to read top-level string
-    const effect_name = if (t.get("effect")) |v| (if (v == .string) v.string else "particles") else "particles";
+    const effect_name = if (t.get("effect")) |v| (if (v == .string) v.string else "starfield") else "starfield";
     const shader_str = if (t.get("shader")) |v| (if (v == .string) v.string else "") else "";
-    const theme_str = if (t.get("theme")) |v| (if (v == .string) v.string else null) else null;
+    const theme_str = if (t.get("theme")) |v| (if (v == .string) v.string else "Rosé Pine") else "Rosé Pine";
     // Unlike the keys above, a wrong-typed `output` is not silently ignored:
     // falling back to "the focused monitor" would put two instances driven
     // from the same config template onto the same screen, and the adjacent
@@ -190,7 +190,7 @@ pub fn parse(allocator: std.mem.Allocator, data: []const u8, source_path: []cons
     errdefer allocator.free(effect_dup);
     const shader_dup = try allocator.dupe(u8, shader_str);
     errdefer allocator.free(shader_dup);
-    const theme_dup = if (theme_str) |ts| try allocator.dupe(u8, ts) else null;
+    const theme_dup: ?[]const u8 = try allocator.dupe(u8, theme_str);
     errdefer if (theme_dup) |td| allocator.free(td);
     const output_dup = if (output_str) |os| try allocator.dupe(u8, os) else null;
     errdefer if (output_dup) |od| allocator.free(od);
@@ -383,28 +383,29 @@ pub fn resolveConfigPath(allocator: std.mem.Allocator) ![]const u8 {
 
 test "parse minimal config" {
     const src =
-        \\effect = "particles"
-        \\shader = "shaders/particles.frag"
+        \\effect = "starfield"
+        \\shader = "shaders/starfield.frag"
         \\theme = "rose-pine"
         \\
     ;
     var cfg = try parse(std.testing.allocator, src, "/tmp/test.toml");
     defer deinit(&cfg, std.testing.allocator);
 
-    try std.testing.expectEqualStrings("particles", cfg.effect);
-    try std.testing.expectEqualStrings("shaders/particles.frag", cfg.shader);
+    try std.testing.expectEqualStrings("starfield", cfg.effect);
+    try std.testing.expectEqualStrings("shaders/starfield.frag", cfg.shader);
     try std.testing.expect(cfg.theme != null);
     try std.testing.expectEqualStrings("rose-pine", cfg.theme.?);
     try std.testing.expectEqualStrings("/tmp/test.toml", cfg.config_path);
 }
 
-test "parse config with no theme uses null" {
-    const src = "effect = \"windowglow\"\n";
+test "parse config with no theme uses default" {
+    const src = "effect = \"voltaic\"\n";
     var cfg = try parse(std.testing.allocator, src, "/tmp/x.toml");
     defer deinit(&cfg, std.testing.allocator);
 
-    try std.testing.expectEqualStrings("windowglow", cfg.effect);
-    try std.testing.expect(cfg.theme == null);
+    try std.testing.expectEqualStrings("voltaic", cfg.effect);
+    try std.testing.expect(cfg.theme != null);
+    try std.testing.expectEqualStrings("Rosé Pine", cfg.theme.?);
     try std.testing.expectEqualStrings("", cfg.shader);
 }
 
@@ -413,7 +414,7 @@ test "parse config defaults when fields missing" {
     var cfg = try parse(std.testing.allocator, src, "/tmp/empty.toml");
     defer deinit(&cfg, std.testing.allocator);
 
-    try std.testing.expectEqualStrings("particles", cfg.effect);
+    try std.testing.expectEqualStrings("starfield", cfg.effect);
     try std.testing.expectApproxEqAbs(@as(f32, 0.3), cfg.transition_duration, 0.001);
     try std.testing.expectApproxEqAbs(@as(f32, 1.0), cfg.fade_in, 0.001);
     try std.testing.expectApproxEqAbs(@as(f32, 0.0), cfg.cursor_smoothing, 0.001);
@@ -482,17 +483,17 @@ test "parse invalid toml returns error" {
 
 test "effectParams reads section values" {
     const src =
-        \\effect = "particles"
-        \\[particles]
-        \\count = 100
+        \\effect = "starfield"
+        \\[starfield]
+        \\stars = 2500
         \\speed = 0.5
         \\
     ;
     var cfg = try parse(std.testing.allocator, src, "/tmp/e.toml");
     defer deinit(&cfg, std.testing.allocator);
 
-    const params = effectParams(&cfg, "particles");
-    try std.testing.expectEqual(@as(i64, 100), params.getInt("count", 0));
+    const params = effectParams(&cfg, "starfield");
+    try std.testing.expectEqual(@as(i64, 2500), params.getInt("stars", 0));
     try std.testing.expectApproxEqAbs(@as(f32, 0.5), params.getFloat("speed", 0.0), 0.001);
     try std.testing.expectApproxEqAbs(@as(f32, 1.23), params.getFloat("missing", 1.23), 0.001);
 }
@@ -506,5 +507,7 @@ test "expandHome leaves absolute paths alone" {
 test "parse empty config uses defaults" {
     var cfg = try parse(std.testing.allocator, "", "/tmp/test.toml");
     defer deinit(&cfg, std.testing.allocator);
-    try std.testing.expectEqualStrings("particles", cfg.effect);
+    try std.testing.expectEqualStrings("starfield", cfg.effect);
+    try std.testing.expect(cfg.theme != null);
+    try std.testing.expectEqualStrings("Rosé Pine", cfg.theme.?);
 }
